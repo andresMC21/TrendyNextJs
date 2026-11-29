@@ -8,6 +8,16 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:300
   '',
 );
 
+let unauthorizedHandler: ((token: string) => void) | null = null;
+
+/**
+ * Registra qué hacer cuando la API responde 401 a una petición que llevaba token
+ * (sesión vencida o invalidada). Lo usa SessionHydrator.
+ */
+export function setUnauthorizedHandler(handler: ((token: string) => void) | null) {
+  unauthorizedHandler = handler;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly messages: string[];
@@ -49,6 +59,7 @@ export async function apiRequest<T>(
   const data = text ? JSON.parse(text) : undefined;
 
   if (!response.ok) {
+    if (response.status === 401 && token) unauthorizedHandler?.(token);
     const raw = data?.message ?? response.statusText;
     throw new ApiError(response.status, Array.isArray(raw) ? raw : [String(raw)]);
   }
