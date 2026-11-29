@@ -74,3 +74,16 @@ export function decideAccess(
   if (access.roles && !access.roles.some((role) => roles.includes(role))) return { action: 'denied' };
   return { action: 'next' };
 }
+
+/**
+ * Destino después de iniciar sesión. `next` viene de la URL, así que solo se acepta una
+ * ruta interna (empieza por una sola `/`); cualquier otra cosa, o volver a /ingresar o
+ * /registro, cae en /inicio. Evita redirecciones abiertas como `?next=//sitio-malo.com`.
+ */
+export function safeNext(value: string | null | undefined): string {
+  const fallback = '/inicio';
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return fallback;
+  for (let i = 0; i < value.length; i++) if (value.charCodeAt(i) < 32) return fallback;
+  const pathname = value.split(/[?#]/)[0];
+  return routeAccess(pathname).kind === 'guest' ? fallback : value;
+}
