@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Avatar } from '@/components/Avatar';
 import { AvatarDialog } from '@/components/AvatarDialog';
 import { Alert, Field, Meter, TextAreaField } from '@/components/Form';
+import { SiRol } from '@/components/SiRol';
 import { ApiError, authApi } from '@/lib/api';
 import { notify } from '@/lib/toast';
 import { useSession } from '@/stores/sessionStore';
@@ -82,6 +83,19 @@ export function PerfilView() {
             )}
             {ver === 'VERIFIED' && <div className="vbox ok"><span className="ic">✓</span><div><b>Identidad verificada</b><p>Los demás ven la marca de verificación en tu perfil y tus publicaciones.</p></div></div>}
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}><Link className="btn2" href={`/usuario/${user.id}`} style={{ flex: 1, justifyContent: 'center' }}>Ver mi perfil público</Link></div>
+            <SiRol roles={['ADMIN', 'MODERATOR']}>
+              <div className="vbox" style={{ marginTop: 16 }}>
+                <span className="ic">★</span>
+                <div>
+                  <b>{user.role.includes('ADMIN') ? 'Administrador' : 'Moderador'}</b>
+                  <p>Atajos para tu rol.</p>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <SiRol roles={['ADMIN']}><Link className="sbtn" href="/admin/usuarios">Administrar usuarios</Link></SiRol>
+                    <Link className="sbtn" href="/moderacion/verificaciones">Verificaciones pendientes</Link>
+                  </div>
+                </div>
+              </div>
+            </SiRol>
           </article>
           <div className="ficha" style={{ maxWidth: 'none' }}>
             <div className="kick">Ajustes</div>

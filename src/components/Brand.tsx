@@ -6,6 +6,7 @@ import { useRouter, useSelectedLayoutSegment } from 'next/navigation';
 import { useTheme } from '@/lib/theme';
 import { useSession } from '@/stores/sessionStore';
 import { Avatar } from './Avatar';
+import { SiRol } from './SiRol';
 
 /**
  * Enlace del menú: queda activo cuando la ruta actual es esa o una hija suya
@@ -59,7 +60,7 @@ export function Lamp() {
  * las páginas NO deben renderizar su propio <Header />.
  */
 export function Header({ land = false }: { land?: boolean }) {
-  const { user, logout, hasRole } = useSession();
+  const { user, logout } = useSession();
   const router = useRouter();
   const segment = useSelectedLayoutSegment();
   const enAuth = segment === 'ingresar' || segment === 'registro';
@@ -97,7 +98,15 @@ export function Header({ land = false }: { land?: boolean }) {
         <nav className="main" aria-label="Principal">
           <Lamp />
           <NavLink href="/explorar">Explorar</NavLink>
-          {user ? (
+          <SiRol
+            fallback={
+              <>
+                {!enAuth && <NavLink className="hide" href="/ingresar">Ingresar</NavLink>}
+                <Link className={land ? undefined : 'btn2 cta'} href="/registro">Crear cuenta</Link>
+              </>
+            }
+          >
+            {(user) => (
             <>
               <NavLink className="hide" href="/publicar">Publicar</NavLink>
               <NavLink className="hide" href="/transacciones">Transacciones</NavLink>
@@ -114,8 +123,8 @@ export function Header({ land = false }: { land?: boolean }) {
                     <Link role="menuitem" href="/favoritos">Favoritos</Link>
                     <Link role="menuitem" className="only-m" href="/publicar">Publicar</Link>
                     <Link role="menuitem" className="only-m" href="/transacciones">Transacciones</Link>
-                    {hasRole('ADMIN') && <Link role="menuitem" href="/admin/usuarios">Administrar usuarios</Link>}
-                    {hasRole('ADMIN', 'MODERATOR') && <Link role="menuitem" href="/moderacion/verificaciones">Verificaciones</Link>}
+                    <SiRol roles={['ADMIN']}><Link role="menuitem" href="/admin/usuarios">Administrar usuarios</Link></SiRol>
+                    <SiRol roles={['ADMIN', 'MODERATOR']}><Link role="menuitem" href="/moderacion/verificaciones">Verificaciones</Link></SiRol>
                     <button
                       role="menuitem"
                       type="button"
@@ -131,12 +140,8 @@ export function Header({ land = false }: { land?: boolean }) {
                 )}
               </div>
             </>
-          ) : (
-            <>
-              {!enAuth && <NavLink className="hide" href="/ingresar">Ingresar</NavLink>}
-              <Link className={land ? undefined : 'btn2 cta'} href="/registro">Crear cuenta</Link>
-            </>
-          )}
+            )}
+          </SiRol>
         </nav>
       </div>
     </header>
