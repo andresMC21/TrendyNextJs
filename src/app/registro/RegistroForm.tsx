@@ -19,7 +19,6 @@ export function RegistroForm() {
   const [emailTaken, setEmailTaken] = useState(false);
   const [sending, setSending] = useState(false);
 
-  /** Al salir de un campo se revisa solo ese campo. */
   const checkField = (field: keyof RegisterErrors) =>
     setErrors((e) => ({ ...e, [field]: validateRegister({ fullName, email, password })[field] }));
 
@@ -41,7 +40,6 @@ export function RegistroForm() {
     setSending(true);
     try {
       await register({ fullName: fullName.trim(), email: email.trim().toLowerCase(), password });
-      // La bienvenida la muestra /inicio mientras `isNewAccount` sea true.
       router.replace('/inicio');
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {

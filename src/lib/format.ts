@@ -40,7 +40,6 @@ export const ESTADO_PRODUCTO: Record<string, { label: string; tone: string }> = 
 export const precio = (v: number) =>
   v === 0 ? 'Gratis' : `$${Math.round(v).toLocaleString('es-CO')}`;
 
-/** HU-10 · Distancia legible: en metros por debajo de 1 km. */
 export const distancia = (km: number) =>
   km < 0.05
     ? 'menos de 50 m'
@@ -77,13 +76,6 @@ export const fechaHora = (iso: string) => {
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
-/**
- * HU-16 · En qué punto va el acuerdo del encuentro, visto por `userId`.
- * - sin-propuesta: nadie ha propuesto todavía.
- * - esperando: propuse yo y falta que la otra persona responda.
- * - por-responder: la otra persona propuso y me toca aceptar, contraproponer o rechazar.
- * - acordado: los dos aceptaron el punto y el horario.
- */
 export type EtapaAcuerdo = 'sin-propuesta' | 'esperando' | 'por-responder' | 'acordado';
 
 export function etapaAcuerdo(

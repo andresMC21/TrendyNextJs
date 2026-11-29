@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 
-/** Estante de la vitrina con objetos dibujados. */
 export function Shelf({ items }: { items: [string, number, number, number][] }) {
   return (
     <div className="shelf" aria-hidden="true">

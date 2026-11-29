@@ -6,10 +6,6 @@ import { setUnauthorizedHandler } from '@/lib/api';
 import { notify } from '@/lib/toast';
 import { expireSession, useSessionStore } from '@/stores/sessionStore';
 
-/**
- * Se monta una sola vez en el layout. Recupera la sesión guardada en las cookies y,
- * si la API responde 401 con una sesión activa, la cierra y lleva a /ingresar.
- */
 export function SessionHydrator() {
   const router = useRouter();
 

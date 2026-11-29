@@ -1,7 +1,3 @@
-/**
- * Valida una foto (JPG, PNG o WebP, máx. 10 MB), la reduce a `max` píxeles por lado y la
- * devuelve como data URL JPEG de menos de ~850 KB. Solo corre en el navegador.
- */
 export async function preparePhoto(file: File, max = 1200): Promise<string> {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Elige una imagen JPG, PNG o WebP.');
   if (file.size > 10 * 1024 * 1024) throw new Error('La foto debe pesar máximo 10 MB.');

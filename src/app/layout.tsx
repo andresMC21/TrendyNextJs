@@ -27,18 +27,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: el script del <head> cambia data-theme y class
-    // de <html> antes de que React hidrate.
     <html lang="es" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        {/*
-          Providers lee el segmento de la ruta (portada o resto de la app, enlace activo del
-          menú). En rutas dinámicas como /producto/[id] ese dato no existe al construir la
-          página, y Next exige un <Suspense> encima. En las rutas estáticas no cambia nada.
-        */}
         <Suspense
           fallback={
             <div className="pg-app">

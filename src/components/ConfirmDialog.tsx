@@ -8,18 +8,11 @@ type ConfirmDialogProps = {
   message: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
-  /** Acción destructiva (retirar, eliminar…): el foco inicial queda en «Cancelar». */
   destructive?: boolean;
-  /** Si devuelve una promesa, los botones se bloquean hasta que termine. */
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
 };
 
-/**
- * Confirmación modal accesible. Reemplaza a window.confirm: usa <dialog>, así que
- * el navegador atrapa el foco, cierra con Esc y marca el resto de la página como
- * inerte. Quien lo usa controla `open`: tras confirmar o cancelar debe ponerlo en false.
- */
 export function ConfirmDialog({
   open,
   title,
@@ -57,7 +50,6 @@ export function ConfirmDialog({
       className="avd"
       aria-labelledby={titleId}
       aria-describedby={messageId}
-      // Esc: se evita el cierre nativo y se avisa, para que `open` siga siendo la única fuente de verdad.
       onCancel={(event) => {
         event.preventDefault();
         if (!busy) onCancel();

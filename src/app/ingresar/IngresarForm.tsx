@@ -25,7 +25,6 @@ export function IngresarForm() {
       { duration: 260 },
     );
 
-  /** Al salir de un campo se revisa solo ese campo. */
   const checkField = (field: keyof LoginErrors) =>
     setErrors((e) => ({ ...e, [field]: validateLogin({ email, password })[field] }));
 
@@ -47,7 +46,6 @@ export function IngresarForm() {
     setSending(true);
     try {
       await login(email.trim().toLowerCase(), password);
-      // `next` se lee aquí y no con useSearchParams: así el formulario se prerenderiza.
       router.replace(safeNext(new URLSearchParams(window.location.search).get('next')));
     } catch (err) {
       setFormError(

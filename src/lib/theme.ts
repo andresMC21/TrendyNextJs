@@ -20,8 +20,6 @@ function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle('night', theme === 'dark');
 }
 
-// El script del <head> (themeScript.ts) ya aplicó el tema antes de pintar. Aquí
-// solo se escuchan los cambios: los de este hook y los de otras pestañas.
 const subscribe = (listener: () => void) => {
   const onStorage = (event: StorageEvent) => {
     if (event.key === THEME_KEY || event.key === null) {
@@ -40,7 +38,6 @@ const subscribe = (listener: () => void) => {
 const snapshot = (): Theme =>
   document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 
-/** Tema actual y función para alternarlo. Solo para Client Components. */
 export function useTheme() {
   const theme = useSyncExternalStore(subscribe, snapshot, () => 'light' as Theme);
   const toggle = () => {
@@ -49,7 +46,6 @@ export function useTheme() {
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {
-      /* El tema sigue funcionando durante esta sesión. */
     }
     window.dispatchEvent(new Event(EVENT));
   };

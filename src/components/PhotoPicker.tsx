@@ -3,7 +3,6 @@
 import { useId, useRef, useState } from 'react';
 import { preparePhoto } from '@/lib/photo';
 
-/** Zona para subir la foto del producto (prototipo): toca o arrastra; muestra la miniatura. */
 export function PhotoPicker({ value, onChange, onBusyChange, error, disabled }: { value: string; onChange: (value: string) => void; onBusyChange: (busy: boolean) => void; error?: string; disabled: boolean }) {
   const id = useId();
   const [busy, setBusy] = useState(false);

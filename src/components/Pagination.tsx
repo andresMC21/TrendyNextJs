@@ -1,16 +1,12 @@
 'use client';
 
 type PaginationProps = {
-  /** Página actual, empezando en 1. */
   page: number;
-  /** Total de elementos (no de páginas). */
   total: number;
-  /** Elementos por página. */
   limit: number;
   onChange: (page: number) => void;
 };
 
-/** Números a mostrar: la primera, la última, la actual y sus vecinas; el resto como «…». */
 function visiblePages(page: number, pages: number): (number | 'gap-start' | 'gap-end')[] {
   if (pages <= 7) return Array.from({ length: pages }, (_, k) => k + 1);
   const wanted = new Set([1, pages, page - 1, page, page + 1]);
@@ -23,7 +19,6 @@ function visiblePages(page: number, pages: number): (number | 'gap-start' | 'gap
   return out;
 }
 
-/** Paginación con «anterior», «siguiente» y números. No se muestra si hay una sola página. */
 export function Pagination({ page, total, limit, onChange }: PaginationProps) {
   const pages = Math.max(1, Math.ceil(total / Math.max(1, limit)));
   if (pages <= 1) return null;

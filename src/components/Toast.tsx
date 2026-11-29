@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ToastAction } from '@/lib/toast';
 
-/** Aviso flotante del prototipo: aparece abajo, se va solo y puede traer una acción (p. ej. Deshacer). */
 export function Toast() {
   const [toast, setToast] = useState<{ message: string; action?: ToastAction; id: number } | null>(null);
   const [on, setOn] = useState(false);

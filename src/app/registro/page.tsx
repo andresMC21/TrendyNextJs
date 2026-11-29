@@ -3,7 +3,6 @@ import { RegistroForm } from './RegistroForm';
 
 export const metadata: Metadata = { title: 'Crear cuenta' };
 
-/** HU-01 · Crear una cuenta. */
 export default function Page() {
   return (
     <main id="contenido" className="view on wrap" data-view="registro">

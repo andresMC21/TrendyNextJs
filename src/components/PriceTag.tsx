@@ -1,4 +1,3 @@
-/** Etiqueta amarilla de precio que cuelga de las tarjetas (prototipo). */
 export function PriceTag({ price, className = 'tag', big = false }: { price: number | null | undefined; className?: string; big?: boolean }) {
   const p = price === null || price === undefined ? null : Number(price);
   let main = '$—';

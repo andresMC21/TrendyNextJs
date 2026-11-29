@@ -4,7 +4,6 @@ import { IngresarForm } from './IngresarForm';
 
 export const metadata: Metadata = { title: 'Ingresar' };
 
-/** HU-02 · Iniciar sesión. */
 export default function Page() {
   return (
     <main id="contenido" className="view on wrap" data-view="ingresar">

@@ -8,7 +8,6 @@ import { notify } from '@/lib/toast';
 import { Avatar } from './Avatar';
 import { preparePhoto } from '@/lib/photo';
 
-/** TRD-25 · Elegir el avatar: un objeto y un color, o una foto propia. */
 export function AvatarDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, token, setProfile } = useSession();
   const ref = useRef<HTMLDialogElement>(null);
@@ -25,7 +24,6 @@ export function AvatarDialog({ open, onClose }: { open: boolean; onClose: () => 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    // Solo al abrir se reinicia la selección con lo guardado; con el diálogo ya abierto no se toca.
     if (open && !d.open) {
       const saved = leerAvatar(userAvatar) ?? avatarPorNombre(userName ?? '?');
       setObj(saved.objeto); setColor(saved.color); setFoto(userPhoto ?? null); setError('');

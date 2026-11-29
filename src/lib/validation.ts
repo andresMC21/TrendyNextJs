@@ -1,7 +1,3 @@
-/**
- * Reglas de HU-01, idénticas a las del backend (RegisterUserDto), para avisar
- * antes de enviar. El servidor sigue siendo quien decide.
- */
 export type RegisterErrors = Partial<Record<'fullName' | 'email' | 'password', string>>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -28,7 +24,6 @@ export function validateRegister(values: {
   return errors;
 }
 
-/** Traduce los mensajes de class-validator a algo que entienda la persona. */
 export function mapServerValidation(messages: string[]): RegisterErrors {
   const errors: RegisterErrors = {};
   for (const m of messages) {
@@ -41,7 +36,6 @@ export function mapServerValidation(messages: string[]): RegisterErrors {
   return errors;
 }
 
-/** HU-02 · Campos del inicio de sesión. La API decide si las credenciales son correctas. */
 export type LoginErrors = Partial<Record<'email' | 'password', string>>;
 
 export function validateLogin(values: { email: string; password: string }): LoginErrors {
@@ -56,7 +50,6 @@ export function validateLogin(values: { email: string; password: string }): Logi
   return errors;
 }
 
-/** HU-04 · Reglas de UpdateUserDto (backend) para los datos editables del perfil. */
 export type ProfileErrors = Partial<Record<'fullName' | 'info', string>>;
 
 export function validateProfile(values: { fullName: string; info: string }): ProfileErrors {
@@ -80,10 +73,6 @@ export function mapServerProfileValidation(messages: string[]): ProfileErrors {
   return errors;
 }
 
-/**
- * HU-08 · Reglas de CreateProductDto (backend) para avisar antes de enviar.
- * Los textos se evalúan recortados, igual que en el servidor.
- */
 export type ProductField =
   | 'title'
   | 'photoUrl'
@@ -156,7 +145,6 @@ const PRODUCT_SERVER_MESSAGES: Record<ProductField, string> = {
   price: 'Revisa el precio (0 o más, con máximo dos decimales).',
 };
 
-/** Traduce los mensajes 400 de POST /products a errores por campo. */
 export function mapServerProductValidation(messages: string[]): ProductErrors {
   const errors: ProductErrors = {};
   for (const m of messages) {
@@ -168,11 +156,6 @@ export function mapServerProductValidation(messages: string[]): ProductErrors {
   return errors;
 }
 
-/**
- * HU-05 · Reglas de ChangePasswordDto y ChangeEmailDto (backend) para avisar
- * antes de enviar. El servidor sigue siendo quien decide (por ejemplo, si la
- * contraseña actual es correcta).
- */
 export type PasswordChangeErrors = Partial<Record<'currentPassword' | 'newPassword', string>>;
 export type EmailChangeErrors = Partial<Record<'currentPassword' | 'newEmail', string>>;
 

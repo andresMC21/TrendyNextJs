@@ -11,7 +11,6 @@ import {
 
 type Extra = { label: ReactNode; error?: string; hint?: ReactNode; count?: ReactNode; className?: string; before?: ReactNode; after?: ReactNode };
 
-/** Campo del prototipo: etiqueta, caja con borde y una línea de ayuda o error debajo. */
 function Shell({ id, label, error, hint, count, className = '', children, extra }: Extra & { id: string; children: ReactNode; extra?: ReactNode }) {
   const msg = error ?? hint;
   return (
@@ -77,7 +76,6 @@ export function Alert({ tone, children }: { tone: 'error' | 'success' | 'info'; 
   );
 }
 
-/** Barrita de seguridad de la contraseña (rojo, amarillo, verde). */
 export function Meter({ length }: { length: number }) {
   return <span className={`meter ${length === 0 ? '' : length < 8 ? 'm1' : length < 11 ? 'm2' : 'm3'}`} aria-hidden="true"><i /><i /><i /></span>;
 }

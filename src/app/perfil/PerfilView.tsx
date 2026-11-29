@@ -19,10 +19,8 @@ import {
   type PasswordChangeErrors,
 } from '@/lib/validation';
 
-/** HU-04 · Con la verificación en revisión o aprobada, el nombre no se puede cambiar. */
 const NOMBRE_BLOQUEADO = ['PENDING', 'VERIFIED'];
 
-/** HU-03 · Mi perfil (prototipo TRD-25): carnet con avatar y ajustes por pestañas. */
 export function PerfilView() {
   const { user, token, setProfile } = useSession();
   const [tab, setTab] = useState<'d' | 'c' | 'p'>('d');
@@ -41,8 +39,7 @@ export function PerfilView() {
     } catch (err) {
       notify(err instanceof ApiError && err.status === 409 ? 'Tu identidad ya está verificada o en revisión.' : 'No pudimos enviar la solicitud.');
     } finally {
-      // Recarga el perfil para mostrar el estado y la fecha reales del servidor.
-      try { setProfile(await authApi.me(token)); } catch { /* se resuelve en la siguiente petición */ }
+      try { setProfile(await authApi.me(token)); } catch { }
       setSolicitando(false);
     }
   };
@@ -115,7 +112,6 @@ export function PerfilView() {
   );
 }
 
-/** HU-04 · Actualizar mi perfil: nombre e información (PATCH /user/me). */
 function DatosDelPerfil() {
   const { token, user, setProfile } = useSession();
   const [fullName, setFullName] = useState(user?.fullName ?? '');
@@ -202,7 +198,6 @@ function DatosDelPerfil() {
   );
 }
 
-/** HU-05 · Cambiar el correo (PATCH /user/me/email), confirmando con la contraseña actual. */
 function CambiarCorreo() {
   const { token, user, setProfile } = useSession();
   const [currentPassword, setCurrentPassword] = useState('');
@@ -284,7 +279,6 @@ function CambiarCorreo() {
   );
 }
 
-/** HU-05 · Cambiar la contraseña (PATCH /user/me/password), confirmando con la actual. */
 function CambiarContrasena() {
   const { token } = useSession();
   const [currentPassword, setCurrentPassword] = useState('');

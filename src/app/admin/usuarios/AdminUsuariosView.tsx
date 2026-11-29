@@ -18,7 +18,6 @@ type Estado =
   | { tipo: 'ok'; items: UserProfile[]; total: number }
   | { tipo: 'error'; mensaje: string };
 
-/** Traduce los mensajes de la API de administración. */
 function mensajeError(error: unknown): string {
   if (!(error instanceof ApiError)) return 'Ocurrió un error inesperado. Inténtalo de nuevo.';
   const texto = error.messages.join(' ');
@@ -31,7 +30,6 @@ function mensajeError(error: unknown): string {
   return 'No pudimos guardar el cambio. Inténtalo de nuevo.';
 }
 
-/** HU-20 · Administrar usuarios: roles y estado de las cuentas (solo ADMIN). */
 export function AdminUsuariosView() {
   const { token, user } = useSession();
   const [busqueda, setBusqueda] = useState('');
@@ -43,7 +41,6 @@ export function AdminUsuariosView() {
   const [stats, setStats] = useState<number[] | null>(null);
   const [version, setVersion] = useState(0);
 
-  // Totales de la cabecera: se recalculan cuando cambia un rol o el estado de una cuenta.
   useEffect(() => {
     if (!token) return;
     let vigente = true;
@@ -54,7 +51,6 @@ export function AdminUsuariosView() {
     return () => { vigente = false; };
   }, [token, version]);
 
-  // Espera a que la persona deje de escribir antes de buscar.
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setTermino(busqueda.trim());
@@ -63,7 +59,6 @@ export function AdminUsuariosView() {
     return () => window.clearTimeout(timer);
   }, [busqueda]);
 
-  // La clave identifica la consulta: si el resultado guardado es de otra, se muestra "cargando".
   const clave = JSON.stringify([termino, rol, activo, pagina]);
   const estado: Estado =
     resultado && resultado.clave === clave ? resultado.estado : { tipo: 'cargando' };
@@ -199,7 +194,6 @@ function FilaUsuario({
     }
   };
 
-  // Desactivar cierra las sesiones de la persona; reactivar la deja volver a ingresar. Ambos piden confirmación.
   const dialogo = (
     <ConfirmDialog
       open={confirmar}

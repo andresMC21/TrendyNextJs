@@ -3,10 +3,6 @@
 import { useState, type CSSProperties } from 'react';
 import { avatarPorNombre, leerAvatar } from '@/lib/avatar';
 
-/**
- * Avatar de objeto (prototipo TRD-25): el objeto elegido sobre su color, con borde
- * de un tono más oscuro. Si la persona tiene foto, se muestra la foto.
- */
 export function Avatar({
   name,
   photoUrl,

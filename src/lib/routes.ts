@@ -1,16 +1,10 @@
 import type { UserRole } from '@/lib/api';
 
-/**
- * Mapa de rutas de Trendy. Es lógica pura (sin Next ni DOM) para poder probarla y para
- * que la use `src/proxy.ts`. Una ruta que no aparece aquí se trata como pública: si no
- * existe, responde `not-found`.
- */
 export type RouteAccess =
   | { kind: 'public' }
   | { kind: 'guest' }
   | { kind: 'auth'; roles?: readonly UserRole[] };
 
-/** Rutas exactas y prefijos (`/x/*`) por tipo de acceso. */
 const GUEST_ONLY = ['/ingresar', '/registro'];
 const PUBLIC = ['/', '/explorar', '/producto/*'];
 const AUTH = [
@@ -36,7 +30,6 @@ function matches(pathname: string, patterns: readonly string[]): boolean {
   });
 }
 
-/** Quita la barra final (salvo en `/`) para que `/perfil/` valga igual que `/perfil`. */
 function normalize(pathname: string): string {
   return pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
 }
@@ -57,10 +50,6 @@ export type AccessDecision =
   | { action: 'home' }
   | { action: 'denied' };
 
-/**
- * Decide qué hacer con una petición. `next` (la ruta pedida con su query) solo se usa
- * cuando hay que mandar al login.
- */
 export function decideAccess(
   pathname: string,
   search: string,
@@ -75,11 +64,6 @@ export function decideAccess(
   return { action: 'next' };
 }
 
-/**
- * Destino después de iniciar sesión. `next` viene de la URL, así que solo se acepta una
- * ruta interna (empieza por una sola `/`); cualquier otra cosa, o volver a /ingresar o
- * /registro, cae en /inicio. Evita redirecciones abiertas como `?next=//sitio-malo.com`.
- */
 export function safeNext(value: string | null | undefined): string {
   const fallback = '/inicio';
   if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return fallback;

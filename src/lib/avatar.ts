@@ -1,4 +1,3 @@
-/** Avatares de Trendy: un objeto dibujado sobre un color de la paleta ("planta:#FCBF49"). */
 export const AVATAR_OBJETOS: Record<string, string> = {
   planta: 'Planta', camara: 'Cámara', bici: 'Bici', guitarra: 'Guitarra', libros: 'Libros',
   audifonos: 'Audífonos', lampara: 'Lámpara', silla: 'Silla', chaqueta: 'Chaqueta', zapatos: 'Zapatos',
@@ -15,7 +14,6 @@ export function leerAvatar(valor?: string | null): AvatarElegido | null {
 }
 export const escribirAvatar = (a: AvatarElegido) => `${a.objeto}:${a.color}`;
 
-/** Sin elección guardada, cada persona recibe siempre el mismo objeto según su nombre. */
 export function avatarPorNombre(nombre: string): AvatarElegido {
   let h = 0;
   for (const c of nombre) h = (h * 31 + c.charCodeAt(0)) >>> 0;

@@ -8,13 +8,6 @@ import { useSession } from '@/stores/sessionStore';
 import { Avatar } from './Avatar';
 import { SiRol } from './SiRol';
 
-/**
- * Enlace del menú: queda activo cuando la ruta actual es esa o una hija suya
- * (p. ej. /transacciones/123 activa "Transacciones").
- *
- * Se compara el primer segmento de la ruta y no la URL completa, a propósito:
- * usePathname() en el layout hace fallar el build en rutas dinámicas (/producto/[id]).
- */
 function NavLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
   const segment = useSelectedLayoutSegment();
   const active = segment === href.slice(1);
@@ -34,7 +27,6 @@ export function Logo({ to = '/' }: { to?: string }) {
   );
 }
 
-/** Lámpara de la cabecera: alterna el modo claro y oscuro. */
 export function Lamp() {
   const { theme, toggle } = useTheme();
   const night = theme === 'dark';
@@ -55,10 +47,6 @@ export function Lamp() {
   );
 }
 
-/**
- * Cabecera con el menú. Providers la monta una sola vez para todas las páginas:
- * las páginas NO deben renderizar su propio <Header />.
- */
 export function Header({ land = false }: { land?: boolean }) {
   const { user, logout } = useSession();
   const router = useRouter();
@@ -129,7 +117,6 @@ export function Header({ land = false }: { land?: boolean }) {
                       role="menuitem"
                       type="button"
                       onClick={() => {
-                        // logout() limpia cookies y estado de forma síncrona; después se navega.
                         void logout();
                         router.replace('/');
                       }}
@@ -148,7 +135,6 @@ export function Header({ land = false }: { land?: boolean }) {
   );
 }
 
-/** Viñeta naranja. */
 export function Dot() {
   return <span className="dot" aria-hidden="true" />;
 }
