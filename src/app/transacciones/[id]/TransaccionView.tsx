@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Avatar } from '@/components/Avatar';
 import { Alert, Field, SelectField, TextAreaField } from '@/components/Form';
+import { TxChat } from '@/components/TxChat';
 import { ApiError, type Transaction } from '@/lib/api';
 import { ESTADO_TRANSACCION, etapaAcuerdo, fechaHora, precio } from '@/lib/format';
 import { nombrePunto, SAFE_POINTS, validarEncuentro } from '@/lib/safePoints';
@@ -112,6 +113,7 @@ function Detalle({ tx }: { tx: Transaction }) {
       </div>
 
       <aside className="side">
+        <TxChat tx={tx} />
         <div className="box">
           <h3>Consejos para el encuentro</h3>
           <ul>
