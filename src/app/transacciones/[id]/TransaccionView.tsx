@@ -30,10 +30,13 @@ type Estado = 'cargando' | 'ok' | 'ajena' | 'no-existe' | 'error';
 
 /** HU-16 · Detalle de la transacción y acuerdo de entrega. */
 export function TransaccionView({ id }: { id: string }) {
+  const { token } = useSession();
   const tx = useTransactionStore((s) => s.current);
   const [estado, setEstado] = useState<Estado>('cargando');
 
+  // Espera a que SessionHydrator tenga el token (al recargar la página tarda un momento).
   useEffect(() => {
+    if (!token) return;
     useTransactionStore
       .getState()
       .fetchById(id)
@@ -44,7 +47,7 @@ export function TransaccionView({ id }: { id: string }) {
         else if (status === 404 || status === 400) setEstado('no-existe');
         else setEstado('error');
       });
-  }, [id]);
+  }, [id, token]);
 
   return (
     <main id="contenido" className="view on wrap">

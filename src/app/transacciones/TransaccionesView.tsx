@@ -30,14 +30,17 @@ export function TransaccionesView() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { token } = useSession();
   const { items, total, page, loading, error } = useTransactionStore();
 
   const estado = leerEstado(searchParams.get('estado'));
   const pagina = Number(searchParams.get('page')) || 1;
 
+  // Espera a que SessionHydrator tenga el token (al recargar la página tarda un momento).
   useEffect(() => {
+    if (!token) return;
     void useTransactionStore.getState().fetchList(pagina, estado);
-  }, [pagina, estado]);
+  }, [token, pagina, estado]);
 
   function irA(nuevoEstado: TransactionStatus | '', nuevaPagina: number) {
     const params = new URLSearchParams();
