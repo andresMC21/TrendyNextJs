@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Avatar } from '@/components/Avatar';
+import { CalificarIntercambio } from '@/components/CalificarIntercambio';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Alert, Field, SelectField, TextAreaField } from '@/components/Form';
 import { TxChat } from '@/components/TxChat';
@@ -123,6 +124,7 @@ function Detalle({ tx }: { tx: Transaction }) {
             <div className="mu">El vendedor confirmó la entrega y el comprador confirmó que lo recibió.</div>
           </div>
         )}
+        {tx.status === 'COMPLETED' && <CalificarIntercambio tx={tx} />}
         {tx.status === 'CANCELLED' && (
           <div className="agreed on" data-testid="resultado-final">
             <b>Transacción cancelada.</b>

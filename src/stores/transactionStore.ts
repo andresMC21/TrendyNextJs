@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { transactionApi, type Review, type Transaction, type TransactionMessage, type TransactionStatus } from '@/lib/api';
+import { reviewApi, transactionApi, type Review, type Transaction, type TransactionMessage, type TransactionStatus } from '@/lib/api';
 import { paginate } from '@/lib/paginate';
 import { errorMessage } from '@/stores/productStore';
 import { useSessionStore } from '@/stores/sessionStore';
@@ -34,6 +34,9 @@ export type TransactionState = {
   sendMessage: (body: string) => Promise<void>;
   startPolling: (id: string) => void;
   stopPolling: () => void;
+  fetchReview: () => Promise<void>;
+  saveReview: (rating: number, comment: string) => Promise<void>;
+  deleteReview: () => Promise<void>;
 };
 
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -148,6 +151,31 @@ export const useTransactionStore = create<TransactionState>()((set, get) => {
     stopPolling: () => {
       clearInterval(timer);
       timer = undefined;
+    },
+
+    // Reseña que el usuario actual dejó en la transacción abierta (o null).
+    fetchReview: async () => {
+      const tx = get().current;
+      const userId = useSessionStore.getState().user?.id;
+      if (!tx) return;
+      const reviews = await reviewApi.forTransaction(getToken(), tx.id);
+      set({ review: reviews.find((r) => r.reviewer.id === userId) ?? null });
+    },
+
+    saveReview: async (rating, comment) => {
+      const actual = get().review;
+      const texto = comment.trim() || null;
+      const review = actual
+        ? await reviewApi.update(getToken(), actual.id, rating, texto)
+        : await reviewApi.create(getToken(), currentId(), rating, texto);
+      set({ review });
+    },
+
+    deleteReview: async () => {
+      const actual = get().review;
+      if (!actual) return;
+      await reviewApi.remove(getToken(), actual.id);
+      set({ review: null });
     },
   };
 });
