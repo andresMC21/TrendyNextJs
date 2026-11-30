@@ -10,6 +10,7 @@ import type { Product } from '@/lib/api';
 import { paginate } from '@/lib/paginate';
 import { notify } from '@/lib/toast';
 import { useProductStore } from '@/stores/productStore';
+import { useSession } from '@/stores/sessionStore';
 
 const POR_PAGINA = 8;
 
@@ -17,11 +18,14 @@ export function FavoritosView() {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
+  const { token } = useSession();
   const { favorites, favoritesLoaded, error } = useProductStore();
 
+  // Espera a que SessionHydrator tenga el token (al recargar la página tarda un momento).
   useEffect(() => {
+    if (!token) return;
     void useProductStore.getState().fetchFavorites();
-  }, []);
+  }, [token]);
 
   const pagina = paginate(favorites, Number(sp.get('page')) || 1, POR_PAGINA);
 
