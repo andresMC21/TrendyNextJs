@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Avatar } from '@/components/Avatar';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Alert, Field, SelectField, TextAreaField } from '@/components/Form';
 import { TxChat } from '@/components/TxChat';
 import { ApiError, type Transaction } from '@/lib/api';
@@ -109,7 +110,27 @@ function Detalle({ tx }: { tx: Transaction }) {
         )}
 
         {tx.status === 'PENDING' && <AcordarEncuentro tx={tx} />}
-        {tx.status === 'AGREED_POINT' && <PuntoAcordado tx={tx} />}
+        {tx.status === 'AGREED_POINT' && (
+          <>
+            <PuntoAcordado tx={tx} />
+            <ConfirmarEntrega tx={tx} />
+          </>
+        )}
+
+        {tx.status === 'COMPLETED' && (
+          <div className="agreed on" data-testid="resultado-final">
+            <b>Intercambio completado.</b>
+            <div className="mu">El vendedor confirmó la entrega y el comprador confirmó que lo recibió.</div>
+          </div>
+        )}
+        {tx.status === 'CANCELLED' && (
+          <div className="agreed on" data-testid="resultado-final">
+            <b>Transacción cancelada.</b>
+            <div className="mu">El producto volvió a estar disponible para otros compradores.</div>
+          </div>
+        )}
+
+        {(tx.status === 'PENDING' || tx.status === 'AGREED_POINT') && <CancelarTransaccion />}
       </div>
 
       <aside className="side">
@@ -318,6 +339,99 @@ function PuntoAcordado({ tx }: { tx: Transaction }) {
         <div className="mu">Acordado por los dos.</div>
       </div>
       <SafeMap value={tx.safePointId ?? ''} />
+    </div>
+  );
+}
+
+/** HU-17 · Con el punto acordado, el vendedor marca «Lo vendí» y el comprador «Lo recibí». */
+function ConfirmarEntrega({ tx }: { tx: Transaction }) {
+  const { user } = useSession();
+  const [abierto, setAbierto] = useState(false);
+  const [error, setError] = useState('');
+
+  const soyVendedor = tx.sellerId === user?.id;
+  const yoConfirme = soyVendedor ? tx.sellerConfirmedAt : tx.buyerConfirmedAt;
+  const textoBoton = soyVendedor ? 'Lo vendí' : 'Lo recibí';
+
+  async function handleConfirmar() {
+    setError('');
+    try {
+      await useTransactionStore.getState().confirmExchange(soyVendedor ? 'seller' : 'buyer');
+      setAbierto(false);
+      notify('Confirmación guardada');
+    } catch (e) {
+      setAbierto(false);
+      setError(errorMessage(e));
+    }
+  }
+
+  return (
+    <div className="prop" data-testid="confirmaciones">
+      <ul className="checks">
+        <li className={`ck${tx.sellerConfirmedAt ? ' ok' : ''}`}>
+          {tx.sellerConfirmedAt ? '✓ El vendedor confirmó la entrega' : 'Falta que el vendedor confirme la entrega'}
+        </li>
+        <li className={`ck${tx.buyerConfirmedAt ? ' ok' : ''}`}>
+          {tx.buyerConfirmedAt ? '✓ El comprador confirmó que lo recibió' : 'Falta que el comprador confirme que lo recibió'}
+        </li>
+      </ul>
+      {error && <Alert tone="error">{error}</Alert>}
+
+      {yoConfirme ? (
+        <p className="mu" data-testid="mi-parte-confirmada">
+          Listo de tu parte. Falta la otra persona.
+        </p>
+      ) : (
+        <button className="btn" type="button" onClick={() => setAbierto(true)} data-testid="btn-confirmar">
+          {textoBoton}
+        </button>
+      )}
+
+      <ConfirmDialog
+        open={abierto}
+        title={soyVendedor ? '¿Ya entregaste el producto?' : '¿Ya recibiste el producto?'}
+        message="Esta acción no se puede deshacer."
+        confirmLabel={`Sí, ${textoBoton.toLowerCase()}`}
+        onConfirm={handleConfirmar}
+        onCancel={() => setAbierto(false)}
+      />
+    </div>
+  );
+}
+
+/** Cancelar libera el producto para otros compradores. */
+function CancelarTransaccion() {
+  const [abierto, setAbierto] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleCancelar() {
+    setError('');
+    try {
+      await useTransactionStore.getState().cancel();
+      setAbierto(false);
+      notify('Transacción cancelada');
+    } catch (e) {
+      setAbierto(false);
+      setError(errorMessage(e));
+    }
+  }
+
+  return (
+    <div className="acts">
+      {error && <Alert tone="error">{error}</Alert>}
+      <button className="ghost" type="button" onClick={() => setAbierto(true)} data-testid="btn-cancelar">
+        Cancelar transacción
+      </button>
+      <ConfirmDialog
+        open={abierto}
+        title="¿Cancelar la transacción?"
+        message="El producto volverá a estar disponible y no podrás retomar esta transacción."
+        confirmLabel="Sí, cancelar"
+        cancelLabel="No"
+        destructive
+        onConfirm={handleCancelar}
+        onCancel={() => setAbierto(false)}
+      />
     </div>
   );
 }
