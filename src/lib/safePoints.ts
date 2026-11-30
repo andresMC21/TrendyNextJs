@@ -39,3 +39,16 @@ export const SAFE_POINTS: SafePoint[] = [
 
 /** Nombre legible de un punto; si no está en la lista, se muestra el id. */
 export const nombrePunto = (id: string) => SAFE_POINTS.find((p) => p.id === id)?.name ?? id;
+
+/**
+ * Valida la propuesta de encuentro: un punto de la lista y una fecha futura.
+ * Devuelve el mensaje de error de cada campo (vacío si está bien).
+ */
+export function validarEncuentro(safePointId: string, fechaHora: string, ahora = new Date()) {
+  const errores = { punto: '', fecha: '' };
+  if (!SAFE_POINTS.some((p) => p.id === safePointId)) errores.punto = 'Elige un punto seguro.';
+  const fecha = new Date(fechaHora);
+  if (!fechaHora || Number.isNaN(fecha.getTime())) errores.fecha = 'Elige la fecha y la hora del encuentro.';
+  else if (fecha <= ahora) errores.fecha = 'La fecha debe ser futura.';
+  return errores;
+}
