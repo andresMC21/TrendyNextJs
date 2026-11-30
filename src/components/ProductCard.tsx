@@ -12,9 +12,11 @@ type ProductCardProps = {
   product: Product;
   /** Vista previa (formulario de publicar): sin enlace ni favorito. */
   preview?: boolean;
+  /** Si se pasa, el corazón llama a esta función en lugar de alternar el favorito directamente. */
+  onFavorite?: (product: Product) => void;
 };
 
-export function ProductCard({ product, preview = false }: ProductCardProps) {
+export function ProductCard({ product, preview = false, onFavorite }: ProductCardProps) {
   const { isFavorite, toggle } = useFavoritos();
   const fav = isFavorite(product.id);
 
@@ -50,7 +52,7 @@ export function ProductCard({ product, preview = false }: ProductCardProps) {
             aria-pressed={fav}
             aria-label={fav ? 'Quitar de favoritos' : 'Guardar en favoritos'}
             data-testid="fav-button"
-            onClick={() => void toggle(product.id, product)}
+            onClick={() => (onFavorite ? onFavorite(product) : void toggle(product.id, product))}
           >
             <Heart />
           </button>
