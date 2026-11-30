@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { Product, UserProfile, UserRole } from '@/lib/api';
+import type { Product, Transaction, UserProfile, UserRole } from '@/lib/api';
 
 export function jsonResponse(status: number, body: unknown): Response {
   return {
@@ -67,6 +67,21 @@ export function makeProduct(extra: Partial<Product> = {}): Product {
     status: 'AVAILABLE',
     neighborhoodId: 'granada',
     photoUrl: '/images/products/silla.jpg',
+    ...extra,
+  };
+}
+
+/** Transacción entre la compradora 'b1' y el vendedor 's1'. */
+export function makeTransaction(extra: Partial<Transaction> = {}): Transaction {
+  return {
+    id: 't1',
+    productId: 'p1',
+    buyerId: 'b1',
+    sellerId: 's1',
+    status: 'PENDING',
+    message: null,
+    buyer: { id: 'b1', fullName: 'María Compradora' },
+    seller: { id: 's1', fullName: 'Camilo Vendedor' },
     ...extra,
   };
 }
