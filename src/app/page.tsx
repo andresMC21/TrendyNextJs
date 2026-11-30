@@ -1,69 +1,43 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from 'next/link';
+import { LandingProductos } from '@/components/LandingProductos';
+import { PageMotion } from '@/components/PageMotion';
+import { SiRol } from '@/components/SiRol';
 
-export default function Home() {
+export default function Landing() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main id="contenido">
+      <section className="hero">
+        <div className="wrap">
+          <PageMotion>
+            <div style={{ display: 'grid', gap: 40, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'center' }}>
+              <div>
+                <p className="kick">Compra e intercambio en tu barrio</p>
+                <h1>Dale una segunda vida a lo que ya no usas</h1>
+                <p className="lead">
+                  Publica, encuentra lo que buscas cerca de ti y cierra el intercambio en un punto de encuentro seguro de Cali.
+                </p>
+                <div className="acts" style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+                  <Link className="btn" href="/explorar">
+                    Explorar productos
+                  </Link>
+                  <SiRol
+                    fallback={
+                      <Link className="btn2" href="/registro">
+                        Crear cuenta
+                      </Link>
+                    }
+                  >
+                    <Link className="btn2" href="/inicio">
+                      Ir a mi inicio
+                    </Link>
+                  </SiRol>
+                </div>
+              </div>
+              <LandingProductos />
+            </div>
+          </PageMotion>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
