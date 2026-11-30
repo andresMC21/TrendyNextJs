@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { UserProfile, UserRole } from '@/lib/api';
+import type { Product, UserProfile, UserRole } from '@/lib/api';
 
 export function jsonResponse(status: number, body: unknown): Response {
   return {
@@ -53,4 +53,20 @@ export function sentBody(fn: ReturnType<typeof mockFetch>, call = 0): Record<str
 
 export function sentUrl(fn: ReturnType<typeof mockFetch>, call = 0): string {
   return String(fn.mock.calls[call][0]);
+}
+
+export function makeProduct(extra: Partial<Product> = {}): Product {
+  return {
+    id: 'p1',
+    title: 'Silla de oficina',
+    description: 'En buen estado',
+    price: 85000,
+    acceptsBarter: false,
+    category: 'hogar',
+    condition: 'USADO',
+    status: 'AVAILABLE',
+    neighborhoodId: 'granada',
+    photoUrl: '/images/products/silla.jpg',
+    ...extra,
+  };
 }
