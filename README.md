@@ -2,7 +2,7 @@
 
 Frontend de **Trendy**, un marketplace hiperlocal de segunda mano en Cali. Permite publicar objetos en desuso, encontrarlos por barrio o cercanía, guardarlos en favoritos y hacer el intercambio en un **punto seguro** (CAI, estación del MIO o centro comercial) acordado entre comprador y vendedor, con chat y calificación al final.
 
-Está construido con **Next.js (App Router) + TypeScript** y consume la API NestJS de TrendyGerencia (copia en `back/`).
+Está construido con **Next.js (App Router) + TypeScript** y consume la API NestJS que está en `back/`.
 
 | | URL |
 | --- | --- |
@@ -64,8 +64,6 @@ Abre <http://localhost:3000>.
      -e POSTGRES_USER=trendy -e POSTGRES_PASSWORD=trendy -e POSTGRES_DB=trendy \
      postgis/postgis:16-3.4
    ```
-
-   También sirve el `docker compose up -d` del repositorio TrendyGerencia, que usa los mismos valores.
 
 2. Prepara y arranca la API en el puerto 3001:
 
@@ -168,7 +166,7 @@ La primera vez, instala el navegador con `npx playwright install chromium`. Los 
 `.github/workflows/ci.yml` corre con cada *push* y *pull request* hacia `main` y `develop`:
 
 - **`web`**: `npm ci`, lint, typecheck, pruebas unitarias y build.
-- **`e2e`**: levanta PostgreSQL con PostGIS, compila la API de `back/`, ejecuta las migraciones y el seed, inicia la API en el puerto 3001 y corre Playwright contra la app en el puerto 3100. Si falla, sube el reporte como artefacto.
+- **`e2e`**: levanta PostgreSQL con PostGIS, compila la API de `back/`, prepara la base de datos y carga el seed, inicia la API en el puerto 3001 y corre Playwright contra la app en el puerto 3100. Si falla, sube el reporte como artefacto.
 
 **Despliegue:** `render.yaml` define en Render una base de datos PostgreSQL, la API (`trendy-next-api`) y el frontend (`trendy-next-web`, compilado con `NEXT_PUBLIC_API_URL` apuntando a esa API). El auto-deploy está apagado: el job `deploy` del CI llama a los *deploy hooks* cuando hay *push* a `main` y los jobs `web` y `e2e` pasaron.
 
@@ -186,10 +184,10 @@ src/
   components/          componentes reutilizables (Form, ConfirmDialog, Pagination, SafeMap, TxChat…)
   lib/                 api.ts, cookies.ts, routes.ts, format.ts, safePoints.ts, txNext.ts…
   stores/              sessionStore.ts, productStore.ts, transactionStore.ts
-  styles/              CSS de TrendyGerencia + app-next.css
+  styles/              estilos globales + app-next.css
   proxy.ts             middleware de rutas protegidas y por rol
 tests/
   unit/                Vitest (auth, catalogo, pages, intercambios)
   e2e/                 Playwright (fixtures.ts con loginAs, vista y esperarSesion)
-back/                  copia de la API NestJS (solo para el CI y el desarrollo local)
+back/                  la API NestJS (para el CI y el desarrollo local)
 ```
