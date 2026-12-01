@@ -32,3 +32,20 @@ export async function loginAs(page: Page, quien: Quien) {
     { name: 'trendy.roles', value: encodeURIComponent(role.join(',')), url: BASE },
   ]);
 }
+
+/**
+ * Raíz visible de la app. El HTML prerenderizado deja una copia oculta de la
+ * página dentro de <div hidden id="S:0"> (el bloque de streaming del Suspense
+ * del layout no se completa y React vuelve a renderizar en el cliente). Buscar
+ * desde aquí evita que los localizadores encuentren dos elementos.
+ */
+export const vista = (page: Page) => page.locator('body > :is(.pg-app, .pg-land)');
+
+/**
+ * Espera a que SessionHydrator termine: el token del store solo queda listo
+ * cuando responde /user/me, y la API de Render puede tardar. Sin esto, un
+ * formulario enviado muy rápido falla con «Debes iniciar sesión».
+ */
+export async function esperarSesion(page: Page) {
+  await expect(vista(page).getByRole('button', { name: 'Tu cuenta' })).toBeVisible({ timeout: 30_000 });
+}

@@ -21,3 +21,20 @@
 @media (prefers-reduced-motion: reduce) {
   .page-loading::after { animation: none; }
 }
+
+/* Calificación (HU-18): estrellas como botones. */
+.pg-app .stars-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pg-app .stars-input button {
+  border: 0;
+  background: none;
+  font-size: 28px;
+  line-height: 1;
+  color: #f77f00;
+  cursor: pointer;
+  min-width: 40px;
+  min-height: 40px;
+}

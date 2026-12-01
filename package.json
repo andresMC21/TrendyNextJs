@@ -1,6 +1,6 @@
 {
   "name": "trendy-nextjs",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,21 +9,25 @@
     "lint": "oxlint --ignore-pattern back",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --configLoader runner",
-    "test:watch": "vitest --configLoader runner"
+    "test:watch": "vitest --configLoader runner",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/schibsted-grotesk": "^5.3.0",
     "@fontsource/young-serif": "^5.3.0",
     "jose": "^6.2.18",
+    "leaflet": "^1.9.4",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",

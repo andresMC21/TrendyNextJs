@@ -10,6 +10,7 @@ import { nombreBarrio } from '@/lib/barrios';
 import { ESTADO_PRODUCTO, precio } from '@/lib/format';
 import { paginate } from '@/lib/paginate';
 import { useProductStore } from '@/stores/productStore';
+import { useSession } from '@/stores/sessionStore';
 
 const POR_PAGINA = 6;
 const TONO: Record<string, string> = { green: 'g', orange: 'o', gray: 'n' };
@@ -18,11 +19,14 @@ export function MisPublicacionesView() {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
+  const { token } = useSession();
   const { mine, loading, error } = useProductStore();
 
+  // Espera a que SessionHydrator tenga el token (al recargar la página tarda un momento).
   useEffect(() => {
+    if (!token) return;
     void useProductStore.getState().fetchMine();
-  }, []);
+  }, [token]);
 
   // paginate() corrige la página sola si al retirar queda vacía la última.
   const pagina = paginate(mine, Number(sp.get('page')) || 1, POR_PAGINA);
