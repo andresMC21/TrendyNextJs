@@ -1,0 +1,155 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  web:
+    name: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: trendy
+          POSTGRES_PASSWORD: trendy
+          POSTGRES_DB: trendy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trendy -d trendy"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Variables de la API (mismos nombres que back/.env.example)
+      DATABASE_URL: postgres://trendy:trendy@localhost:5432/trendy
+      DB_SSL: "false"
+      DB_SYNCHRONIZE: "false"
+      JWT_SECRET: ci-secret-solo-para-pruebas
+      PORT: "3001"
+      # Variables de las pruebas E2E
+      E2E_API_URL: http://localhost:3001/api
+      E2E_BASE_URL: http://localhost:3100
+      NEXT_PUBLIC_API_URL: http://localhost:3001/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            back/package-lock.json
+
+      - name: API - instalar y compilar
+        working-directory: back
+        # Solo la API: si Next compila con NODE_ENV=development, falla el prerender.
+        env:
+          NODE_ENV: development
+        run: |
+          npm ci
+          npm run build
+
+      - name: API - migraciones y seed
+        working-directory: back
+        env:
+          NODE_ENV: development
+        run: |
+          npm run migration:run
+          npm run seed
+
+      - name: API - iniciar y esperar
+        working-directory: back
+        env:
+          NODE_ENV: development
+        run: |
+          nohup npm run start:prod > ../api.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:3001/api/health && exit 0
+            sleep 2
+          done
+          echo "La API no respondió a tiempo:"
+          cat ../api.log
+          exit 1
+
+      - name: Frontend - instalar
+        run: npm ci
+
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Pruebas E2E
+        run: npm run test:e2e
+
+      - name: Subir reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Registro de la API
+        if: failure()
+        run: cat api.log || true
+
+  deploy:
+    name: deploy
+    needs: [web, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Desplegar API en Render
+        env:
+          RENDER_API_DEPLOY_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$RENDER_API_DEPLOY_HOOK"
+
+      - name: Desplegar web en Render
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK"
