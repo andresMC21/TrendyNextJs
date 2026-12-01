@@ -56,7 +56,7 @@ export function RetirarPublicacion({
           {error}
         </span>
       )}
-      <button type="button" className="sbtn r" onClick={() => setAbierto(true)} data-testid="btn-retirar">
+      <button type="button" className="sbtn r" onClick={() => setAbierto(true)} data-testid="retirar">
         Retirar
       </button>
       <ConfirmDialog
