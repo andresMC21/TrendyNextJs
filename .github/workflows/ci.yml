@@ -68,7 +68,6 @@ jobs:
       DB_SYNCHRONIZE: "false"
       JWT_SECRET: ci-secret-solo-para-pruebas
       PORT: "3001"
-      NODE_ENV: development
       # Variables de las pruebas E2E
       E2E_API_URL: http://localhost:3001/api
       E2E_BASE_URL: http://localhost:3100
@@ -88,18 +87,25 @@ jobs:
 
       - name: API - instalar y compilar
         working-directory: back
+        # Solo la API: si Next compila con NODE_ENV=development, falla el prerender.
+        env:
+          NODE_ENV: development
         run: |
           npm ci
           npm run build
 
       - name: API - migraciones y seed
         working-directory: back
+        env:
+          NODE_ENV: development
         run: |
           npm run migration:run
           npm run seed
 
       - name: API - iniciar y esperar
         working-directory: back
+        env:
+          NODE_ENV: development
         run: |
           nohup npm run start:prod > ../api.log 2>&1 &
           for i in $(seq 1 60); do
