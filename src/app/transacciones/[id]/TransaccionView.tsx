@@ -372,14 +372,16 @@ function ConfirmarEntrega({ tx }: { tx: Transaction }) {
 
   return (
     <div className="prop" data-testid="confirmaciones">
-      <ul className="checks">
-        <li className={`ck${tx.sellerConfirmedAt ? ' ok' : ''}`}>
-          {tx.sellerConfirmedAt ? '✓ El vendedor confirmó la entrega' : 'Falta que el vendedor confirme la entrega'}
-        </li>
-        <li className={`ck${tx.buyerConfirmedAt ? ' ok' : ''}`}>
-          {tx.buyerConfirmedAt ? '✓ El comprador confirmó que lo recibió' : 'Falta que el comprador confirme que lo recibió'}
-        </li>
-      </ul>
+      <div className="checks">
+        <div className={`ck${tx.sellerConfirmedAt ? ' ok' : ''}`}>
+          <span className="dot">{tx.sellerConfirmedAt ? '✓' : ''}</span>
+          {tx.sellerConfirmedAt ? 'El vendedor confirmó la entrega' : 'Falta que el vendedor confirme la entrega'}
+        </div>
+        <div className={`ck${tx.buyerConfirmedAt ? ' ok' : ''}`}>
+          <span className="dot">{tx.buyerConfirmedAt ? '✓' : ''}</span>
+          {tx.buyerConfirmedAt ? 'El comprador confirmó que lo recibió' : 'Falta que el comprador confirme que lo recibió'}
+        </div>
+      </div>
       {error && <Alert tone="error">{error}</Alert>}
 
       {yoConfirme ? (

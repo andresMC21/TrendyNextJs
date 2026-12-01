@@ -35,7 +35,7 @@ export function ConfirmDialog({
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  const confirm = async () => {
+  const handleConfirm = async () => {
     setBusy(true);
     try {
       await onConfirm();
@@ -76,7 +76,7 @@ export function ConfirmDialog({
             type="button"
             autoFocus={!destructive}
             disabled={busy}
-            onClick={() => void confirm()}
+            onClick={() => void handleConfirm()}
           >
             {busy ? 'Un momento…' : confirmLabel}
           </button>

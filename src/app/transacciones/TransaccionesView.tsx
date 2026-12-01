@@ -106,7 +106,9 @@ function FilaTransaccion({ tx }: { tx: Transaction }) {
           </div>
           <div className="who">
             <Avatar name={nombre} photoUrl={contraparte?.photoUrl} avatar={contraparte?.avatar} />
-            <span data-testid="rol-transaccion">{soyComprador ? 'Compras a' : 'Vendes a'}</span> {nombre}
+            <span data-testid="rol-transaccion">
+              {soyComprador ? 'Compras a' : 'Vendes a'} {nombre}
+            </span>
           </div>
           <div className={`nx${siguiente?.urgent ? ' me' : ''}`}>{siguiente ? siguiente.label : 'Sin pasos pendientes'}</div>
         </div>
